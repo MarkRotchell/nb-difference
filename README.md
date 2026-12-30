@@ -102,11 +102,15 @@ The figure above is the note's, built on its own by `fig_shapes_standalone.tex`.
 
 ## Citing
 
-Please cite the archived release on Zenodo:
+For the results, please cite the note, which is archived on Zenodo as a preprint:
 
-> Rotchell, M. (2026). *The negative binomial difference distribution: closed forms and recurrences*. Zenodo. https://doi.org/10.5281/zenodo.25799071
+> Rotchell, M. (2026). *The negative binomial difference distribution: closed forms and recurrences* [Preprint]. Zenodo. https://doi.org/10.5281/zenodo.25799311
 
-That DOI always resolves to the latest version; v1.0.0 itself is [10.5281/zenodo.25799072](https://doi.org/10.5281/zenodo.25799072). GitHub's *Cite this repository* button, in the sidebar, gives the same citation from [`CITATION.cff`](CITATION.cff) in other formats, including BibTeX.
+For the Lean library or the Python module, please cite the software release:
+
+> Rotchell, M. (2026). *The negative binomial difference distribution: closed forms and recurrences* [Software]. Zenodo. https://doi.org/10.5281/zenodo.25799071
+
+Both DOIs always resolve to the latest version. The v1.0.0 versions are [10.5281/zenodo.25799312](https://doi.org/10.5281/zenodo.25799312) (note) and [10.5281/zenodo.25799072](https://doi.org/10.5281/zenodo.25799072) (software). GitHub's *Cite this repository* button, in the sidebar, gives the software citation from [`CITATION.cff`](CITATION.cff) in other formats, including BibTeX.
 
 ## Use of AI
 
