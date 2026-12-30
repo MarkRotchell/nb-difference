@@ -1,7 +1,7 @@
 # The negative binomial difference distribution
 
 [![CI](https://github.com/MarkRotchell/nb-difference/actions/workflows/ci.yml/badge.svg)](https://github.com/MarkRotchell/nb-difference/actions/workflows/ci.yml)
-<!-- TODO at release: Zenodo DOI badge -->
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25799071.svg)](https://doi.org/10.5281/zenodo.25799071)
 
 Let $X = Y - Z$, where $Y \sim \mathrm{NB}(r_1, p_1)$ and $Z \sim \mathrm{NB}(r_2, p_2)$ are independent negative binomial counts. This repository has finite sums and other formulas for the distribution of $X$, Lean 4 proofs that the formulas are correct, and a Python module that evaluates them.
 
@@ -102,7 +102,11 @@ The figure above is the note's, built on its own by `fig_shapes_standalone.tex`.
 
 ## Citing
 
-<!-- TODO at release: Zenodo DOI and CITATION.cff -->
+Please cite the archived release on Zenodo:
+
+> Rotchell, M. (2026). *The negative binomial difference distribution: closed forms and recurrences*. Zenodo. https://doi.org/10.5281/zenodo.25799071
+
+That DOI always resolves to the latest version; v1.0.0 itself is [10.5281/zenodo.25799072](https://doi.org/10.5281/zenodo.25799072). GitHub's *Cite this repository* button, in the sidebar, gives the same citation from [`CITATION.cff`](CITATION.cff) in other formats, including BibTeX.
 
 ## Use of AI
 
