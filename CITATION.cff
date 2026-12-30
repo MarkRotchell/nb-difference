@@ -10,8 +10,10 @@ abstract: >-
 authors:
   - family-names: Rotchell
     given-names: Mark
+    orcid: "https://orcid.org/0009-0009-2125-1523"
 version: 1.0.0
-# TODO at release: date-released, and the Zenodo DOI under identifiers.
+date-released: 2026-12-30
+# TODO after release: the Zenodo concept DOI under identifiers.
 license: Apache-2.0
 repository-code: "https://github.com/MarkRotchell/nb-difference"
 keywords:
