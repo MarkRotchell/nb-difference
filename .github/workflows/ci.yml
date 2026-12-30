@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+      - name: Check that every result uses only the standard axioms
+        working-directory: lean
+        run: |
+          lake env lean Axioms.lean | tee axioms.txt
+          expected=$(grep -c '^#print axioms' Axioms.lean)
+          good=$(grep -c "depends on axioms: \[propext, Classical.choice, Quot.sound\]$" axioms.txt)
+          echo "$good of $expected results use only the standard axioms"
+          test "$good" -eq "$expected"
+          test "$(wc -l < axioms.txt)" -eq "$expected"
+
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check that the note and README cite only theorems that exist
+        working-directory: note
+        run: python lean_links.py
+
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -r python/requirements.txt
+      - name: Tests and docstring examples
+        working-directory: python
+        run: python -m pytest --doctest-modules nbdifference.py test_nbdifference.py

@@ -1,0 +1,17 @@
+# LaTeX build files; note.pdf is kept
+note/*.aux
+note/*.bbl
+note/*.blg
+note/*.log
+note/*.out
+note/*.fls
+note/*.fdb_latexmk
+note/*.synctex.gz
+
+# Python
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+
+# The standalone figure build; shapes.png is kept
+note/fig_shapes_standalone.pdf

@@ -1,0 +1,60 @@
+% Distribution shape gallery for the NB-difference distribution.
+% 2x2 grid spanning the (dispersion, asymmetry) space:
+%   rows: cusped (small r) vs smooth (large r)
+%   cols: symmetric vs asymmetric
+% Used in note.tex via \input{fig_shapes}; data from make_figure_data.py.
+%
+% Style: "lollipop" stem plot via ycomb (thin grey stick from x-axis) plus a
+% black filled circle marker. Y-tick labels suppressed: shape is the focus,
+% not the absolute pmf magnitudes.
+
+% Parameter labels are shown in a box inside each plot so the reader can
+% read the regime off the panel without consulting the caption.
+\newcommand{\paramsbox}[1]{%
+    \node[font=\scriptsize, anchor=north east, fill=white, fill opacity=0.85, text opacity=1, inner sep=2pt, draw=gray!30]
+        at (rel axis cs:0.98, 0.95) {#1};%
+}
+
+\begin{tikzpicture}
+\begin{groupplot}[
+    group style={
+        group size=2 by 2,
+        horizontal sep=1.2cm,
+        vertical sep=2.4cm,
+    },
+    width=0.45\textwidth,
+    height=4.6cm,
+    xlabel={$k$},
+    xlabel near ticks,
+    yticklabels={},
+    xmin=-15, xmax=15,
+    grid=major,
+    grid style={very thin, gray!25},
+    tick align=outside,
+    enlarge x limits=0.04,
+    ymin=0,
+    every axis plot/.style={ycomb, very thin, gray!60, mark options={solid, draw=none}},
+]
+
+% (a) cusped + symmetric: r_i = 1, p_i = 0.4 -- discrete Laplace.
+\nextgroupplot[title={(a) cusped, symmetric}]
+\addplot[mark=*, mark options={fill=figblack, draw=figblack}] table {data/shapes_cusped_sym.dat};
+\paramsbox{\shortstack[l]{$r_1 = r_2 = 1$ \\ $p_1 = p_2 = 0.4$}}
+
+% (b) cusped + asymmetric: r_i = 1, p_1 != p_2 -- asymmetric discrete Laplace.
+\nextgroupplot[title={(b) cusped, asymmetric}]
+\addplot[mark=*, mark options={fill=figblack, draw=figblack}] table {data/shapes_cusped_asym.dat};
+\paramsbox{\shortstack[l]{$r_1 = r_2 = 1$ \\ $p_1 = 0.3,\, p_2 = 0.6$}}
+
+% (c) smooth + symmetric: r_i = 20, p_i = 0.8 -- approx Skellam(4, 4).
+\nextgroupplot[title={(c) smooth, symmetric}]
+\addplot[mark=*, mark options={fill=figblack, draw=figblack}] table {data/shapes_smooth_sym.dat};
+\paramsbox{\shortstack[l]{$r_1 = r_2 = 20$ \\ $p_1 = p_2 = 0.8$}}
+
+% (d) smooth + asymmetric: r_1 != r_2 with both moderately large.
+\nextgroupplot[title={(d) smooth, asymmetric}]
+\addplot[mark=*, mark options={fill=figblack, draw=figblack}] table {data/shapes_smooth_asym.dat};
+\paramsbox{\shortstack[l]{$r_1 = 5,\, r_2 = 20$ \\ $p_1 = p_2 = 0.8$}}
+
+\end{groupplot}
+\end{tikzpicture}

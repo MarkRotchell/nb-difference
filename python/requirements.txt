@@ -1,0 +1,5 @@
+# nbdifference.py needs NumPy and SciPy; the tests need pytest; make_reference.py needs mpmath.
+numpy>=2.0
+scipy>=1.13
+pytest>=8
+mpmath>=1.3

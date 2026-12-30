@@ -1,0 +1,15 @@
+% The note's shape figure on its own, for the README. Build from this directory:
+%   pdflatex fig_shapes_standalone && pdftoppm -png -r 150 -singlefile fig_shapes_standalone.pdf shapes
+\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+\definecolor{figblack}{RGB}{0, 0, 0}
+% The text width of the note (A4 with 1in margins), which the figure's sizes are relative to.
+\setlength{\textwidth}{159.2mm}
+\begin{document}
+\input{fig_shapes}
+\end{document}

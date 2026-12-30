@@ -1,0 +1,250 @@
+% Build: python lean_links.py && pdflatex note && bibtex note && pdflatex note && pdflatex note
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper, margin=1in]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{enumitem}
+\usepackage{titling}
+\usepackage[round, authoryear]{natbib}
+\usepackage{xcolor}
+\definecolor{linkcol}{rgb}{0.0, 0.0, 0.5}
+\definecolor{citecol}{rgb}{0.5, 0.0, 0.5}
+\definecolor{urlcol}{rgb}{0.0, 0.4, 0.0}
+\usepackage[colorlinks=true, linkcolor=linkcol, citecolor=citecol, urlcolor=urlcol, breaklinks]{hyperref}
+
+% The shape figure's data is written by make_figure_data.py.
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+\definecolor{figblack}{RGB}{0, 0, 0}
+
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\NB}{\mathrm{NB}}
+\newcommand{\NBdiff}{\mathrm{NBDiff}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\HypGeom}{{}_2F_1}
+\newcommand{\dlmfsec}[1]{DLMF~\S#1}
+\newcommand{\rvX}{\mathrm{X}}
+\newcommand{\rvY}{\mathrm{Y}}
+\newcommand{\rvZ}{\mathrm{Z}}
+\newcommand{\rvU}{\mathrm{U}}
+\newcommand{\rvW}{\mathrm{W}}
+\newcommand{\rvN}{\mathrm{N}}
+\newcommand{\SX}{S_{\rvX}}
+\newcommand{\FX}{F_{\rvX}}
+\newcommand{\fX}{f_{\rvX}}
+
+% \lean{name} links to a declaration in the Lean sources. The links point at the tagged release, so
+% that the line numbers stay correct; update \leanversion for each release.
+\newcommand{\leanrepo}{https://github.com/MarkRotchell/nb-difference}
+\newcommand{\leanversion}{v1.0.0}
+\newcommand{\leanbase}{\leanrepo/blob/\leanversion/lean/NBDifference}
+\input{lean_links}
+\makeatletter
+\newcommand{\lean}[1]{\href{\leanbase/\csname lean@#1\endcsname}{\texttt{\csname leantext@#1\endcsname}}}
+\makeatother
+\newcommand{\proved}{\emph{Lean:} }
+\newcommand{\source}{\emph{Source:} }
+
+\newlist{facts}{description}{1}
+\setlist[facts]{style=nextline, leftmargin=1.2em, itemsep=0.6em}
+
+\setlength{\droptitle}{-4em}
+\title{The negative binomial difference distribution:\\ closed forms and recurrences}
+\author{Mark Rotchell}
+\date{Draft, December 2026}
+
+\begin{document}
+\maketitle
+
+\noindent
+Let $\rvX = \rvY - \rvZ$, where $\rvY \sim \NB(r_1, p_1)$ and $\rvZ \sim \NB(r_2, p_2)$ are independent. The distribution of $\rvX$, the \emph{negative binomial difference distribution} $\NBdiff(r_1, p_1, r_2, p_2)$, is a flexible four-parameter family on the integers. Its shape ranges from a sharp peak to a smooth bell, and its spread and the weights of its two tails can be tuned separately (Figure~\ref{fig:shapes}). It suits integer data that can be negative and vary more than a difference of Poisson counts allows. It has been used to model sequencing data \citep{song-smith2011, petrany2024} and price changes in futures markets \citep{barndorff2012}.
+
+This note lists formulas for the distribution, both known and new. The new ones include finite sums for the cdf and survival function when $r_1$ or $r_2$ is an integer, and the survival function for all real $r_1, r_2$ as a single value of Appell's function $F_1$; the full list ends this section. Proofs are not given here: each result either cites its source or names the theorem that proves it in the accompanying \href{\leanrepo/tree/\leanversion/lean}{Lean~4 library}. A short Python module evaluates the pmf, cdf and survival function (Section~\ref{sec:lean}). A longer paper with written proofs is in preparation.
+
+\begin{figure}[t]
+\centering
+\scalebox{0.85}{\input{fig_shapes}}
+\caption{The pmf of $\rvX$ for four parameter choices. Panel~(a) is the discrete Laplace distribution and panel~(b) its skew version; panels~(c) and~(d) show the smoother shapes that larger $r_1$ and $r_2$ give.}
+\label{fig:shapes}
+\end{figure}
+
+The distribution is not new. It has been introduced independently at least five times, by \citet{ong2008}, \citet{song-smith2011}, \citet{barndorff2012}, \citet{lekshmi-sebastian2014} for $r_1 = r_2$, and \citet{petrany2024}. All but \citeauthor{song-smith2011}, who use the distribution without giving formulas, express the pmf through the Gauss hypergeometric function $\HypGeom$; none evaluates the cdf other than as an infinite sum. The following appear to be new.
+\begin{itemize}[itemsep=0.1em]
+\item When $r_1$ is an integer, finite sums for $\Prob(\rvX \ge k)$, $k \ge 0$, in binomial and negative binomial probabilities, and likewise for the lower tail when $r_2$ is an integer (Section~\ref{sec:survival}). Section~\ref{sec:pmf} gives the corresponding sums for the pmf.
+\item For all real $r_1, r_2$, the survival function as a single value of Appell's function $F_1$ (Section~\ref{sec:survival}).
+\item A recurrence for the survival function, and a correction to the published recurrence for the pmf (Section~\ref{sec:recurrences}).
+\item When $r_1 = r_2$ is an integer, a representation of $\rvX$ as a stopped random walk (Section~\ref{sec:walk}).
+\end{itemize}
+
+\section{Notation}
+
+\begin{facts}
+\item[Parameters]
+$r_1, r_2 \in \R_{>0}$ and $p_1, p_2 \in (0, 1)$, with $q_i := 1 - p_i$. The \emph{modified success probabilities} are
+\[
+p_1' := \frac{p_1}{1 - q_1 q_2}, \qquad p_2' := \frac{p_2}{1 - q_1 q_2}.
+\]
+\item[Negative binomial]
+$\NB(r, p)$ counts failures before the $r$-th success, extended to real $r > 0$:
+\[
+f_\NB(k; r, p) = \binom{k + r - 1}{k} p^r (1 - p)^k = \frac{(r)_k}{k!} p^r (1 - p)^k, \qquad k \in \Z_{\ge 0},
+\]
+where $(a)_n := a (a + 1) \cdots (a + n - 1)$.
+\item[Distribution functions]
+$f$, $F$ and $S$ denote a pmf, a cdf and a survival function, with $S(k) := \Prob(\cdot \ge k)$. Hence $\FX(k) = 1 - \SX(k + 1)$.
+\item[Two-sided results]
+Exchanging $(r_1, p_1)$ with $(r_2, p_2)$ turns the distribution of $\rvX$ into that of $-\rvX$. Formulas for $k \ge 0$ and $k \le 0$ are therefore paired, and both are written out.
+\end{facts}
+
+\section{Probability mass function}\label{sec:pmf}
+
+\begin{facts}
+\item[Real $r_1, r_2$]
+\[
+\fX(k) = \begin{cases}
+p_2^{r_2} f_\NB(k; r_1, p_1) \cdot \HypGeom(r_1 + k, r_2; k + 1; q_1 q_2), & k \ge 0, \\[0.4em]
+p_1^{r_1} f_\NB(|k|; r_2, p_2) \cdot \HypGeom(r_2 + |k|, r_1; |k| + 1; q_1 q_2), & k \le 0.
+\end{cases}
+\]
+\source \citet[Eq.~2.2]{ong2008}, with the prefactor regrouped.
+
+\item[Integer $r_1$ or $r_2$, as binomial and negative binomial probabilities]
+\begin{align*}
+\fX(k) &= p_1 \sum_{j=0}^{r_1 - 1} f_\NB(j; r_2, p_2') \cdot f_\Bin(k + j; k + r_1 - 1, q_1), & k &\ge 0, \enspace r_1 \in \Z_{\ge 1}, \\
+\fX(k) &= p_2 \sum_{j=0}^{r_2 - 1} f_\NB(j; r_1, p_1') \cdot f_\Bin(|k| + j; |k| + r_2 - 1, q_2), & k &\le 0, \enspace r_2 \in \Z_{\ge 1}.
+\end{align*}
+\proved \lean{pmf_closed_form}, \lean{pmf_closed_form_neg}.
+
+\item[Integer $r_1$ or $r_2$, in elementary terms]
+\begin{align*}
+\fX(k) &= \frac{p_1^{r_1} p_2^{r_2} q_1^k}{(1 - q_1 q_2)^{r_2}} \sum_{j=0}^{r_1 - 1} \binom{j + r_2 - 1}{j} \binom{k + r_1 - 1}{k + j} \left(\frac{q_1 q_2}{1 - q_1 q_2}\right)^{j}, & k &\ge 0, \enspace r_1 \in \Z_{\ge 1}, \\
+\fX(k) &= \frac{p_1^{r_1} p_2^{r_2} q_2^{|k|}}{(1 - q_1 q_2)^{r_1}} \sum_{j=0}^{r_2 - 1} \binom{j + r_1 - 1}{j} \binom{|k| + r_2 - 1}{|k| + j} \left(\frac{q_1 q_2}{1 - q_1 q_2}\right)^{j}, & k &\le 0, \enspace r_2 \in \Z_{\ge 1}.
+\end{align*}
+\proved \lean{pmf_elementary}, \lean{pmf_elementary_neg}. The first sum can also be read off the transformed $\HypGeom$ in the proof of Corollary~1 of \citet{petrany2024}, whose series terminates when $r_1$ is an integer.
+\end{facts}
+
+\section{Survival function and cdf}\label{sec:survival}
+
+\begin{facts}
+\item[Integer $r_1$: reduction to a binomial]
+For $k \ge 0$ and $r_1 \in \Z_{\ge 1}$,
+\[
+\Prob(\rvY - \rvZ \ge k) = \Prob(\rvU - \rvW \ge k), \qquad \rvU \sim \Bin(k + r_1 - 1, q_1), \quad \rvW \sim \NB(r_2, p_2'),
+\]
+with $\rvU$ and $\rvW$ independent. To see why, let $\rvY$ count failures before the $r_1$-th success in a sequence of Bernoulli trials independent of $\rvZ$. Whether $\rvY \ge \rvZ + k$ is decided by the first $k + r_1 - 1 + \rvZ$ trials. Let $\rvU$ count the failures among the first $k + r_1 - 1$ of these, and $\rvW$ the successes among the remaining $\rvZ$, a thinning of $\rvZ$ with law $\NB(r_2, p_2')$; the event is then $\rvU - \rvW \ge k$. Since $\rvU \le k + r_1 - 1$, only the values $\rvW < r_1$ contribute, and the sums below are finite. \proved \lean{survival_eq_binomial_sub}.
+
+\item[Integer $r_1$ or $r_2$, conditioning on $\rvW$]
+\begin{align*}
+\SX(k) &= \sum_{j=0}^{r_1 - 1} f_\NB(j; r_2, p_2') \cdot S_\Bin(k + j; k + r_1 - 1, q_1), & k &\ge 0, \enspace r_1 \in \Z_{\ge 1}, \\
+\FX(k) &= \sum_{j=0}^{r_2 - 1} f_\NB(j; r_1, p_1') \cdot S_\Bin(|k| + j; |k| + r_2 - 1, q_2), & k &\le 0, \enspace r_2 \in \Z_{\ge 1}.
+\end{align*}
+\proved \lean{survival_closed_form}, \lean{cdf_closed_form}.
+
+\item[Integer $r_1$ or $r_2$, conditioning on $\rvU$]
+\begin{align*}
+\SX(k) &= \sum_{j=0}^{r_1 - 1} f_\Bin(k + j; k + r_1 - 1, q_1) \cdot F_\NB(j; r_2, p_2'), & k &\ge 0, \enspace r_1 \in \Z_{\ge 1}, \\
+\FX(k) &= \sum_{j=0}^{r_2 - 1} f_\Bin(|k| + j; |k| + r_2 - 1, q_2) \cdot F_\NB(j; r_1, p_1'), & k &\le 0, \enspace r_2 \in \Z_{\ge 1}.
+\end{align*}
+\proved \lean{survival_closed_form'}, \lean{cdf_closed_form'}.
+
+\item[Real $r_1, r_2$, convolution form]
+For every integer $k$,
+\[
+\SX(k) = \sum_{m=0}^{\infty} f_\NB(m; r_2, p_2) \cdot S_\NB(k + m; r_1, p_1),
+\]
+where $S_\NB(k + m; r_1, p_1) = 1$ when $k + m \le 0$. This is the law of total probability, conditioning on $\rvZ$. \proved \lean{survival_convolution}.
+
+\item[Real $r_1, r_2$, Appell form]
+\begin{align*}
+\SX(k) &= p_2^{r_2} f_\NB(k; r_1, p_1) \cdot F_1(r_1 + k; 1, r_2; k + 1; q_1, q_1 q_2), & k &\ge 0, \\
+\FX(k) &= p_1^{r_1} f_\NB(|k|; r_2, p_2) \cdot F_1(r_2 + |k|; 1, r_1; |k| + 1; q_2, q_1 q_2), & k &\le 0,
+\end{align*}
+where $F_1$ is Appell's first hypergeometric function \citep[\dlmfsec{16.13}]{dlmf}. \proved \lean{survival_appell}; the second formula is the first with the parameters exchanged.
+\end{facts}
+
+\section{Recurrences}\label{sec:recurrences}
+
+For $k \in \Z$, let
+\[
+t_1(k) := q_1 (k + r_1 - 1), \qquad t_2(k) := q_2 (k + 1 - r_2), \qquad t_3(k) := (1 + q_1 q_2) k + q_1 q_2 (r_1 - r_2).
+\]
+Both recurrences hold for all real $r_1, r_2 > 0$ and at every $k \in \Z$.
+
+\begin{facts}
+\item[Pmf]
+\[
+t_2(k) \fX(k + 1) - t_3(k) \fX(k) + t_1(k) \fX(k - 1) = 0.
+\]
+\proved \lean{pmf_recurrence}. A three-term recurrence was first stated by \citet{ong2008}. The formula printed there, immediately after their Eq.~2.2, is not satisfied by the pmf; the one above replaces it.
+
+\item[Survival function]
+\[
+t_1(k) \SX(k - 1) - [t_1(k) + t_3(k)] \SX(k) + [t_2(k) + t_3(k)] \SX(k + 1) - t_2(k) \SX(k + 2) = 0.
+\]
+\proved \lean{survival_recurrence}.
+\end{facts}
+
+\section{Equal integer \texorpdfstring{$r$}{r} as a stopped lazy random walk}\label{sec:walk}
+
+Consider a lazy walk on $\Z$ whose increments are $+1$ with probability $b$, $-1$ with probability $a$, and $0$ (a \emph{rest}) with probability $c = 1 - a - b$, taken independently at each step, and run until the $r$-th rest. Let $\rvX$ be the net displacement: the number of $+1$ steps minus the number of $-1$ steps taken before that $r$-th rest.
+
+For $r \in \Z_{\ge 1}$ and $a, b > 0$ with $a + b < 1$, the displacement $\rvX$ has the distribution $\NBdiff(r, p_1, r, p_2)$, with
+\[
+p_1 = 1 - \frac{1 - \sqrt{1 - 4ab}}{2a}, \qquad p_2 = 1 - \frac{1 - \sqrt{1 - 4ab}}{2b}.
+\]
+Conversely, $\NBdiff(r, p_1, r, p_2)$ arises in this way for every $p_1, p_2 \in (0, 1)$, with
+\[
+a = \frac{q_2}{1 + q_1 q_2}, \qquad b = \frac{q_1}{1 + q_1 q_2}, \qquad c = \frac{p_1 p_2}{1 + q_1 q_2}.
+\]
+\proved \lean{map_displacement_eq_map_sub} and, for the converse, \lean{map_sub_eq_map_displacement}.
+
+\section{Standard facts}\label{sec:standard}
+
+These follow from independence and the corresponding facts for the negative binomial \citep[Ch.~5]{johnson2005}. They are not part of the Lean library.
+
+\begin{facts}
+\item[Moments]
+\begin{align*}
+\E[\rvX] &= \frac{r_1 q_1}{p_1} - \frac{r_2 q_2}{p_2}, &
+\Var(\rvX) &= \frac{r_1 q_1}{p_1^2} + \frac{r_2 q_2}{p_2^2}, \\
+\kappa_3(\rvX) &= \frac{r_1 q_1 (1 + q_1)}{p_1^3} - \frac{r_2 q_2 (1 + q_2)}{p_2^3}, &
+\kappa_4(\rvX) &= \frac{r_1 q_1 (1 + 4 q_1 + q_1^2)}{p_1^4} + \frac{r_2 q_2 (1 + 4 q_2 + q_2^2)}{p_2^4}.
+\end{align*}
+
+\item[Probability generating function]
+\[
+\E[s^{\rvX}] = \left(\frac{p_1}{1 - q_1 s}\right)^{r_1} \left(\frac{p_2}{1 - q_2 s^{-1}}\right)^{r_2}, \qquad q_2 < s < 1 / q_1.
+\]
+
+\item[Upper tail]
+\[
+\SX(k) \sim (p_2')^{r_2} S_\NB(k; r_1, p_1) \sim \frac{p_1^{r_1 - 1} (p_2')^{r_2}}{\Gamma(r_1)} k^{r_1 - 1} q_1^k, \qquad k \to \infty,
+\]
+To see the first step, divide the convolution form by $S_\NB(k; r_1, p_1)$. Each ratio $S_\NB(k + m; r_1, p_1) / S_\NB(k; r_1, p_1)$ tends to $q_1^m$ and is at most $1$, so by dominated convergence the sum tends to $\E[q_1^{\rvZ}] = (p_2')^{r_2}$.
+
+\item[Special cases]
+For $r_1 = 1$ and $k \ge 0$, $\SX(k) = (p_2')^{r_2} q_1^k$ exactly. For $r_1 = r_2 = 1$, $\rvX$ has the skew discrete Laplace distribution of \citet{kozubowski-inusah2006}; for $r_1 = r_2$, the generalised discrete Laplace distribution of \citet{lekshmi-sebastian2014}. As $r_i \to \infty$ with $r_i q_i \to \lambda_i$, $\rvX$ converges in distribution to the difference of two independent Poisson variables with means $\lambda_1$ and $\lambda_2$ \citep{skellam1946}.
+\end{facts}
+
+\section{The Lean library and the Python module}\label{sec:lean}
+
+The library builds on Mathlib and contains no unproved assumptions beyond Lean's three standard axioms. The theorems are about random variables: $\rvY$ and $\rvZ$ are independent with the stated laws, and the results concern probabilities such as $\Prob(\rvY - \rvZ \ge k)$. To trust a result, a reader needs to check its statement and the definitions it uses. Mathlib supplies the binomial distribution. The library supplies the negative binomial distribution (\lean{negBinomial}, shown to have total mass one in \lean{isProbabilityMeasure_negBinomial}), the modified success probabilities (\lean{modified}), Appell's $F_1$ as a double series (\lean{appellF1}), and the increments, stopping time and displacement of the lazy walk (\lean{lazyLaw}, \lean{restTime}, \lean{displacement}). Lean establishes that the formulas are correct; it says nothing about their accuracy in floating-point arithmetic.
+
+The \href{\leanrepo/tree/\leanversion/python}{Python module} evaluates the pmf, cdf and survival function in double precision. When $r_1$ is an integer it uses the finite sums for $k \ge 0$. Otherwise it sums the $\HypGeom$ series of the pmf and the convolution form of the survival function directly, stopping on a rigorous bound for the remainder. Values for $k < 0$ come from the same formulas with the parameters exchanged, so nothing is computed by subtracting from $1$, and small probabilities in either tail keep their relative accuracy. Against reference values computed two independent ways at 60 significant digits, the relative error is below $10^{-13}$ for values down to about $10^{-300}$. The module does not use SciPy's $\HypGeom$ routine, which returns wrong values without warning for some parameters, such as large $r_1$ and $r_2$.
+
+\paragraph{Contributions and use of AI.} The author started this work from the recurrences, posed the questions behind the other results, directed the work, and is responsible for the content. The other results were developed in conversation with AI models, including Claude, made by Anthropic. Claude also wrote the Lean proofs and the Python module, and helped to search the literature and draft this note.
+
+\bibliographystyle{plainnat}
+\bibliography{note}
+
+\end{document}
